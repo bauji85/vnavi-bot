@@ -272,6 +272,7 @@
     .badge-closed { background: var(--danger-bg); color: var(--danger); }
     .badge-seasonal { background: #e3f2fd; color: #0d47a1; }
     .badge-unverified { background: #eceff1; color: #455a64; }
+    .badge-wfpb { background: #e0f2f1; color: #004d40; border: 1px solid #b2dfdb; }
 
     .closed-banner {
       background: var(--danger-bg);
@@ -640,7 +641,9 @@
           <div class="field">
             <label for="searchCategory" id="lblCategory">Menu / Outlet Type</label>
             <select id="searchCategory">
-              <option value="all">All Vegan &amp; Plant-Based Types</option>
+              <option value="all">All Vegan, WFPB &amp; Plant-Based Types</option>
+              <option value="Whole-Food Plant-Based (WFPB)">🥗 Whole-Food Plant-Based (WFPB)</option>
+              <option value="Oil-Free / Zero-Oil Kitchen">💧 Oil-Free / Zero-Oil Kitchen</option>
               <option value="100% Vegan Outlet">100% Vegan Outlet</option>
               <option value="Vegan-Marked Menu Restaurant">Vegan-Marked Menu Restaurant</option>
               <option value="Vaishno Dhaba">Vaishno Dhaba / Pure Veg (Customizes Vegan)</option>
@@ -665,10 +668,16 @@
             <button type="button" class="btn btn-secondary" id="btnUseGps" onclick="detectSearchLocation()">📍 Use My Location</button>
             <button type="button" class="btn btn-outline" onclick="resetSearch()">Reset</button>
           </div>
-          <label class="checkbox-inline">
-            <input type="checkbox" id="chkHideClosed" onchange="runSearch()" />
-            <span id="lblHideClosed">Hide Closed Outlets</span>
-          </label>
+          <div class="btn-row" style="gap:12px;">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="chkOilFree" onchange="runSearch()" />
+              <span id="lblOilFree">🥗 WFPB / Oil-Free Only</span>
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="chkHideClosed" onchange="runSearch()" />
+              <span id="lblHideClosed">Hide Closed Outlets</span>
+            </label>
+          </div>
         </div>
         <div id="gpsSearchStatus" class="meta-line" style="margin-top:6px;"></div>
       </div>
@@ -728,7 +737,9 @@
               <label for="fDietType">Your Diet / Menu Preference *</label>
               <select id="fDietType" required>
                 <option value="100% Vegan">100% Vegan (No Dairy, Ghee, Honey)</option>
-                <option value="Plant-Based / Whole Food">Whole-Food Plant-Based</option>
+                <option value="Whole-Food Plant-Based (WFPB)">Whole-Food Plant-Based (WFPB)</option>
+                <option value="WFPB + Oil-Free">WFPB + Oil-Free (Zero Oil, Unprocessed)</option>
+                <option value="Oil-Free Vegan">Oil-Free Vegan (Zero Oil)</option>
                 <option value="Pure Veg Customized Vegan">Pure Veg Customized Vegan (Oil / No Ghee)</option>
                 <option value="Jain Vegan">Jain + Vegan (No Onion, Garlic, Dairy)</option>
                 <option value="Satvic Vegan">Satvic / Minimal Spice Vegan</option>
@@ -745,6 +756,8 @@
             <div class="field">
               <label for="fCategory">Food Menu / Outlet Category *</label>
               <select id="fCategory" required>
+                <option value="Whole-Food Plant-Based (WFPB)">Whole-Food Plant-Based (WFPB)</option>
+                <option value="Oil-Free / Zero-Oil Kitchen">Oil-Free / Zero-Oil Kitchen</option>
                 <option value="100% Vegan Outlet">100% Vegan Outlet</option>
                 <option value="Vegan-Marked Menu Restaurant">Vegan-Marked Menu Restaurant</option>
                 <option value="Vaishno Dhaba / Pure Veg (Customizes Vegan)">Vaishno Dhaba / Pure Veg (Customizes Vegan)</option>
@@ -819,10 +832,20 @@
             </div>
           </div>
 
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="field">
-              <label for="fFamous">Famous For / Safe Vegan Order</label>
-              <input type="text" id="fFamous" placeholder="e.g. Yellow dal tadka in mustard oil + plain tandoori roti" />
+              <label for="fFamous">Famous For / Safe Vegan or WFPB Order</label>
+              <input type="text" id="fFamous" placeholder="e.g. Oil-free dal tadka + plain roti, steamed millet bowl" />
+            </div>
+            <div class="field">
+              <label for="fOilFreeOption">🥗 WFPB / Oil-Free Cooking Option</label>
+              <select id="fOilFreeOption">
+                <option value="Not Specified">Not Specified</option>
+                <option value="100% Oil-Free & WFPB Menu">💧 100% Oil-Free &amp; WFPB Menu</option>
+                <option value="WFPB Menu (Minimal/Optional Oil)">🥗 WFPB Menu (Minimal/Optional Oil)</option>
+                <option value="Cooks Oil-Free on Request">✅ Cooks Oil-Free on Request</option>
+                <option value="Uses Cooking Oil (No Ghee/Butter)">🫒 Uses Cooking Oil (No Ghee/Butter)</option>
+              </select>
             </div>
             <div class="field">
               <label for="fStatus">Current Operational Status *</label>
@@ -896,7 +919,7 @@
 
       <div id="guideTranslatable">
         <div class="info-tip">
-          <strong>Welcome to VNavi Bot (@vnavi_bot)!</strong> A free, text-only, community-driven dining directory designed for vegans, plant-based diners, and travelers with selective dietary preferences—covering dedicated vegan cafés, hotel restaurants, Vaishno dhabas, roadside pure-veg dhabas that customize in oil, and unmapped highway stops worldwide.
+          <strong>Welcome to VNavi Bot (@vnavi_bot)!</strong> A free, text-only, community-driven dining directory designed for vegans, <strong>Whole-Food Plant-Based (WFPB)</strong> &amp; <strong>Oil-Free</strong> diners, and travelers with selective dietary preferences—covering dedicated vegan &amp; WFPB cafés, hotel restaurants, Vaishno dhabas, roadside pure-veg dhabas, and unmapped highway stops worldwide.
         </div>
 
         <div class="quick-grid">
@@ -919,10 +942,22 @@
           <div class="guide-body">
             <ol>
               <li>Open the <strong>Search</strong> tab and enter any city, locality, or highway (e.g., <em>Delhi, Gurugram, Noida, Shimla, NH-44</em>)—or tap <strong>📍 Use My Location</strong> to auto-detect where you are.</li>
-              <li>Optionally filter by <strong>Menu / Outlet Type</strong> (100% Vegan, Vegan-Marked Menu, Vaishno Dhaba, Highway Dhaba, Hotel Restaurant, Jain/Satvic, Home Chef, etc.) or type a keyword like <em>dal</em>, <em>oil</em>, or <em>burger</em>.</li>
+              <li>Optionally filter by <strong>Menu / Outlet Type</strong>—including <strong>Whole-Food Plant-Based (WFPB)</strong>, <strong>Oil-Free / Zero-Oil Kitchen</strong>, 100% Vegan, Vaishno Dhaba, Highway Dhaba, Hotel Restaurant, Jain/Satvic, and Home Chef—or tick <strong>🥗 WFPB / Oil-Free Only</strong> for instant healthy oil-free options.</li>
               <li>Swipe left/right across the table on your phone to see Ratings, Timings, Landmarks, Contact Numbers, <strong>Go-To Person</strong>, and Staff Notes.</li>
               <li>Tap <strong>🗺️ Google Maps &amp; Reviews</strong> or <strong>🍎 Apple Maps</strong> on any row for directions and live public reviews—or use the top <strong>Cross-Check Google/Apple Maps</strong> buttons to explore extra listings nearby.</li>
             </ol>
+          </div>
+        </details>
+
+        <details class="guide-accordion">
+          <summary>⚡ Telegram Chat Shortcuts (/ Commands &amp; Instant Keywords)</summary>
+          <div class="guide-body">
+            <p>Save time by typing directly in the <strong>@vnavi_bot</strong> chat before opening the Mini App:</p>
+            <ul>
+              <li><strong>Instant Food + Location Search:</strong> Send short phrases like <code>wfpb delhi</code>, <code>oilfree gurugram</code>, <code>vegan ggn</code>, <code>vaishno shimla</code>, <code>dhaba manali</code>, or <code>bakery noida</code>. The bot replies with a 1-tap button that opens straight to those filtered results!</li>
+              <li><strong>Slash Commands:</strong> <code>/start</code> (welcome &amp; buttons) • <code>/wfpb</code> (WFPB &amp; Oil-Free filter) • <code>/guide</code> or <code>/manual</code> (this guide) • <code>/add</code> (jump to Add Outlet form) • <code>/near</code> (auto GPS search) • <code>/search</code> (popular shortcuts) • <code>/help</code> (full keyword list) • <code>/share</code> (social sharing links).</li>
+              <li><strong>Helpful Keywords:</strong> <code>wfpb</code>, <code>wholefood</code>, <code>oilfree</code>, <code>nooil</code>, <code>vegan</code>, <code>vaishno</code>, <code>dhaba</code>, <code>hotel</code>, <code>jain</code>, <code>satvic</code>, <code>bakery</code>, <code>ggn</code>, <code>gk2</code>, <code>defcol</code>, or any global city/highway.</li>
+            </ul>
           </div>
         </details>
 
@@ -1036,7 +1071,7 @@
   // (Only 1 match in this entire file! Keep the single quotes intact.)
   // Example: let API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
   // =====================================================================
-  let API_URL = 'https://script.google.com/macros/s/AKfycbz84D5mka1jjV9F6ljNbPipiCu3Hlucfz8rESZAsfPHKSsJIG8xKWbH38Rut5VWxaI/exec';
+  let API_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
 
   function isApiConfigured() {
     return Boolean(API_URL && API_URL.startsWith('https://script.google.com/'));
@@ -1160,6 +1195,7 @@
       tabGuide: '📖 Guide',
       btnSearch: '🔍 Search Directory',
       btnGps: '📍 Use My Location',
+      oilFree: '🥗 WFPB / Oil-Free Only',
       hideClosed: 'Hide Closed Outlets',
       addTitle: '➕ Add Missing Outlet or Share Dining Experience',
       guideTitle: '📖 VNavi Bot — Quick User Guide'
@@ -1171,6 +1207,7 @@
       tabGuide: '📖 गाइड',
       btnSearch: '🔍 डायरेक्टरी खोजें',
       btnGps: '📍 मेरी लोकेशन',
+      oilFree: '🥗 WFPB / बिना तेल (Oil-Free)',
       hideClosed: 'बंद आउटलेट छुपाएं',
       addTitle: '➕ नया आउटलेट जोड़ें या अपना अनुभव लिखें',
       guideTitle: '📖 VNavi Bot — उपयोग गाइड'
@@ -1267,17 +1304,33 @@
       });
     });
 
-    // Read deep-linked URL filters (?location=...&category=...) or Telegram startapp param (zero user info read)
+    // Read deep-linked URL filters (?tab=guide|add&location=...&category=...&keyword=...&oilFree=true&near=1)
     const urlParams = new URLSearchParams(window.location.search);
+    const reqTab = (urlParams.get('tab') || '').toLowerCase();
     if (urlParams.get('location')) document.getElementById('searchLocation').value = urlParams.get('location');
-    if (urlParams.get('category')) document.getElementById('searchCategory').value = urlParams.get('category');
+    if (urlParams.get('keyword')) document.getElementById('searchKeyword').value = urlParams.get('keyword');
+    if (urlParams.get('oilFree') === 'true' || urlParams.get('oilFree') === '1') {
+      document.getElementById('chkOilFree').checked = true;
+    }
+    if (urlParams.get('category')) {
+      selectCategorySmart(urlParams.get('category'));
+    }
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param && !urlParams.get('location')) {
       document.getElementById('searchLocation').value = decodeURIComponent(tg.initDataUnsafe.start_param.replace(/_/g, ' '));
     }
 
+    window.__vnaviRequestedTab = (reqTab === 'add' || reqTab === 'guide') ? reqTab : 'search';
+    window.__vnaviAutoNear = (urlParams.get('near') === '1' || urlParams.get('near') === 'true');
+
+    if (window.__vnaviRequestedTab === 'guide') {
+      switchTab('guide');
+    }
+
     // Boot check
     if (!isApiConfigured()) {
-      document.getElementById('setupCard').classList.remove('hidden');
+      if (window.__vnaviRequestedTab !== 'guide') {
+        document.getElementById('setupCard').classList.remove('hidden');
+      }
     } else {
       checkConnectionAndStart();
     }
@@ -1303,10 +1356,19 @@
         isUnlocked = true;
         if (currentPasscode) storageSet('vnavi_passcode', currentPasscode);
         document.getElementById('lockCard').classList.add('hidden');
-        if (currentTab !== 'guide') {
-          document.getElementById('appBody').classList.remove('hidden');
+        if (window.__vnaviRequestedTab === 'guide') {
+          switchTab('guide');
+        } else if (window.__vnaviRequestedTab === 'add') {
+          switchTab('add');
+        } else {
+          switchTab('search');
         }
-        runSearch();
+        if (window.__vnaviAutoNear) {
+          window.__vnaviAutoNear = false;
+          detectSearchLocation();
+        } else {
+          runSearch();
+        }
       } else if (data.error === 'LOCKED') {
         isUnlocked = false;
         document.getElementById('appBody').classList.add('hidden');
@@ -1335,8 +1397,14 @@
         document.getElementById('lockCard').classList.add('hidden');
         document.getElementById('panelGuide').classList.add('hidden');
         document.getElementById('appBody').classList.remove('hidden');
-        switchTab(currentTab === 'add' ? 'add' : 'search');
-        runSearch();
+        const nextTab = (currentTab === 'add' || window.__vnaviRequestedTab === 'add') ? 'add' : 'search';
+        switchTab(nextTab);
+        if (window.__vnaviAutoNear) {
+          window.__vnaviAutoNear = false;
+          detectSearchLocation();
+        } else {
+          runSearch();
+        }
       } else {
         showLockError(data.message || 'Incorrect passcode.');
       }
@@ -1401,6 +1469,7 @@
     document.getElementById('tabGuide').textContent = t.tabGuide;
     document.getElementById('btnSearch').textContent = t.btnSearch;
     document.getElementById('btnUseGps').textContent = t.btnGps;
+    document.getElementById('lblOilFree').textContent = t.oilFree || UI_STRINGS.en.oilFree;
     document.getElementById('lblHideClosed').textContent = t.hideClosed;
     document.getElementById('lblAddTitle').textContent = t.addTitle;
     document.getElementById('lblGuideTitle').textContent = t.guideTitle;
@@ -1464,14 +1533,26 @@
     }
   }
 
+  function selectCategorySmart(val) {
+    const sel = document.getElementById('searchCategory');
+    if (!sel || !val) return;
+    const target = val.toLowerCase().trim();
+    const opts = Array.from(sel.options);
+    const exact = opts.find(o => o.value.toLowerCase() === target);
+    if (exact) { sel.value = exact.value; return; }
+    const partial = opts.find(o => o.value.toLowerCase().includes(target) || target.includes(o.value.toLowerCase()));
+    if (partial) sel.value = partial.value;
+  }
+
   // ==================== SEARCH & TABULAR RENDER ====================
   async function runSearch() {
     const loc = document.getElementById('searchLocation').value.trim();
     const cat = document.getElementById('searchCategory').value;
     const kw = document.getElementById('searchKeyword').value.trim();
     const hideClosed = document.getElementById('chkHideClosed').checked;
+    const oilFree = document.getElementById('chkOilFree').checked;
 
-    updateCrossCheckLinks(loc, cat, kw);
+    updateCrossCheckLinks(loc, cat, kw, oilFree);
 
     const tbody = document.getElementById('resultsTbody');
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--muted);">Searching VNavi directory...</td></tr>';
@@ -1483,7 +1564,8 @@
         location: loc,
         category: cat,
         keyword: kw,
-        hideClosed: String(hideClosed)
+        hideClosed: String(hideClosed),
+        oilFree: String(oilFree)
       });
       const res = await fetch(`${API_URL}?${qs.toString()}`);
       const data = await res.json();
@@ -1508,8 +1590,8 @@
     }
   }
 
-  function updateCrossCheckLinks(loc, cat, kw) {
-    const parts = ['vegan plant based'];
+  function updateCrossCheckLinks(loc, cat, kw, oilFree) {
+    const parts = [oilFree ? 'whole food plant based oil free vegan' : 'vegan plant based'];
     if (cat && cat !== 'all') parts.push(cat);
     if (kw) parts.push(kw);
     if (loc) parts.push('in ' + loc);
@@ -1591,8 +1673,10 @@
             <div class="outlet-name">${escapeHtml(item.name)}</div>
             <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;">
               <span class="badge badge-cat">${escapeHtml(item.category || 'Outlet')}</span>
+              ${item.isWfpbOrOilFree ? '<span class="badge badge-wfpb">🥗 WFPB / Oil-Free</span>' : ''}
               ${statusBadge}
             </div>
+            ${item.dietaryTags ? `<div class="meta-line" style="color:#004d40;">🌱 ${escapeHtml(item.dietaryTags)}</div>` : ''}
             ${item.lastVerified ? `<div class="meta-line">Verified: ${escapeHtml(item.lastVerified)}</div>` : ''}
           </td>
           <td>
@@ -1687,6 +1771,7 @@
     document.getElementById('searchLocation').value = '';
     document.getElementById('searchCategory').value = 'all';
     document.getElementById('searchKeyword').value = '';
+    document.getElementById('chkOilFree').checked = false;
     document.getElementById('chkHideClosed').checked = false;
     userSearchCoords = null;
     document.getElementById('gpsSearchStatus').textContent = '';
@@ -1901,6 +1986,7 @@
       timings: document.getElementById('fTimings').value.trim(),
       status: document.getElementById('fStatus').value,
       rating: document.getElementById('fRating').value,
+      oilFreeOption: document.getElementById('fOilFreeOption').value,
       notes: document.getElementById('fNotes').value,
       language: currentLang
     };
@@ -2000,10 +2086,14 @@
   async function shareCurrentView() {
     const loc = document.getElementById('searchLocation').value.trim();
     const cat = document.getElementById('searchCategory').value;
+    const kw = document.getElementById('searchKeyword').value.trim();
+    const oilFree = document.getElementById('chkOilFree').checked;
     const baseUrl = window.location.origin + window.location.pathname;
     const params = new URLSearchParams();
     if (loc) params.set('location', loc);
     if (cat && cat !== 'all') params.set('category', cat);
+    if (kw) params.set('keyword', kw);
+    if (oilFree) params.set('oilFree', 'true');
 
     const shareUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
     const shareText = loc
