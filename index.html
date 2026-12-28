@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VNavi Bot — Global Vegan &amp; Plant-Based Dining Guide</title>
+  <meta name="description" content="Find vegan cafés, plant-based hotel restaurants, Vaishno dhabas &amp; highway stops worldwide with chef-verified staff notes, star ratings, and live closed alerts." />
+  <meta property="og:title" content="VNavi Bot — Vegan &amp; Plant-Based Dining Directory" />
+  <meta property="og:description" content="Search vegan-friendly restaurants, Vaishno dhabas &amp; unmapped highway stops with Google/Apple Maps links and real dining experiences." />
+  <meta property="og:type" content="website" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --text: #1c241b;
+      --muted: #5a6658;
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #2e7d32;
+      --danger: #b71c1c;
+      --danger-bg: #ffebee;
+      --warn: #e65100;
+      --warn-bg: #fff3e0;
+      --border: #dce3da;
+      --radius: 10px;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand small {
+      font-weight: 400;
+      font-size: 11px;
+      opacity: 0.85;
+      display: block;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-select {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      max-width: 135px;
+    }
+
+    .lang-select option {
+      color: #111;
+      background: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 58px;
+      z-index: 40;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 11px 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.15);
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 13px;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--primary-light); color: var(--primary); border: 1px solid #c8e6c9; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #ffcdd2; }
+    .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: #eef3ed;
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-cat { background: var(--primary-light); color: var(--primary); }
+    .badge-open { background: #e8f5e9; color: #1b5e20; }
+    .badge-temp { background: var(--warn-bg); color: var(--warn); }
+    .badge-closed { background: var(--danger-bg); color: var(--danger); }
+    .badge-seasonal { background: #e3f2fd; color: #0d47a1; }
+    .badge-unverified { background: #eceff1; color: #455a64; }
+
+    .closed-banner {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-left: 4px solid var(--danger);
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafcf9;
+    }
+
+    tr.row-closed td {
+      background: #fff7f7;
+    }
+
+    .outlet-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .notes-box {
+      max-width: 280px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12.5px;
+    }
+
+    .notes-collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .stars-picker {
+      display: flex;
+      gap: 6px;
+      font-size: 26px;
+      user-select: none;
+    }
+
+    .star-item {
+      cursor: pointer;
+      color: #cbd5cb;
+      transition: transform 0.1s;
+    }
+
+    .star-item.active {
+      color: #f59e0b;
+    }
+
+    .voice-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .recording {
+      background: var(--danger) !important;
+      color: #fff !important;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    .info-tip {
+      background: #eef6ee;
+      border: 1px solid #c8e6c9;
+      color: #204a23;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .status-msg {
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .status-ok { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; display: block; }
+    .status-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #ef9a9a; display: block; }
+
+    .hidden { display: none !important; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 14px 8px 24px;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-inline input { width: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <span>🌿 VNavi Bot</span>
+      <small id="uiSubtitle">Global Vegan &amp; Plant-Based Dining Guide</small>
+    </div>
+    <div class="header-controls">
+      <select id="langSelect" class="lang-select" title="Language">
+        <option value="en">🌐 English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+        <option value="pt">Português</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="ar">العربية</option>
+        <option value="zh-CN">中文</option>
+        <option value="ru">Русский</option>
+      </select>
+      <button type="button" class="btn-ghost" id="btnShareApp" title="Share">📤 Share</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button type="button" class="tab-btn active" id="tabSearch" onclick="switchTab('search')">🔍 Search Outlets</button>
+  <button type="button" class="tab-btn" id="tabAdd" onclick="switchTab('add')">➕ Add Outlet / Experience</button>
+</div>
+
+<main>
+  <!-- SETUP / CONNECTION CARD (Only shown if API_URL is not configured yet) -->
+  <div id="setupCard" class="card hidden">
+    <h3 class="section-title">⚙️ Connect Your Google Sheet Backend</h3>
+    <p style="margin-top:0; font-size:13px;">Paste your Google Apps Script Web App URL (ending in <code>/exec</code>) below to connect this test screen, or paste it once inside <code>index.html</code>.</p>
+    <div class="field">
+      <label for="setupApiInput">Apps Script Web App URL</label>
+      <input type="url" id="setupApiInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <button type="button" class="btn btn-primary" onclick="saveManualApiUrl()">Connect &amp; Start</button>
+  </div>
+
+  <!-- PRIVATE TESTING LOCK SCREEN -->
+  <div id="lockCard" class="card hidden">
+    <h3 class="section-title">🔒 Private Testing Mode</h3>
+    <p style="margin-top:0; font-size:13px;">VNavi Bot is currently locked for private testing. Enter your passcode to continue.</p>
+    <div class="field">
+      <label for="passcodeInput">Passcode</label>
+      <input type="password" id="passcodeInput" placeholder="Enter testing passcode" />
+    </div>
+    <button type="button" class="btn btn-primary" onclick="unlockApp()">Unlock VNavi Bot</button>
+    <div id="lockErr" class="status-msg"></div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="appBody" class="hidden">
+
+    <!-- ==================== TAB 1: SEARCH ==================== -->
+    <section id="panelSearch">
+      <div class="card">
+        <div class="grid-3">
+          <div class="field">
+            <label for="searchLocation" id="lblLocation">Location / City / Area / Highway</label>
+            <input type="text" id="searchLocation" placeholder="e.g. Delhi, Gurugram, Noida, Shimla..." />
+          </div>
+          <div class="field">
+            <label for="searchCategory" id="lblCategory">Menu / Outlet Type</label>
+            <select id="searchCategory">
+              <option value="all">All Vegan &amp; Plant-Based Types</option>
+              <option value="100% Vegan Outlet">100% Vegan Outlet</option>
+              <option value="Vegan-Marked Menu Restaurant">Vegan-Marked Menu Restaurant</option>
+              <option value="Vaishno Dhaba">Vaishno Dhaba / Pure Veg (Customizes Vegan)</option>
+              <option value="Highway / Roadside Dhaba">Highway / Roadside Dhaba</option>
+              <option value="Hotel / Resort Restaurant">Hotel / Resort Restaurant</option>
+              <option value="Ordinary Restaurant">Ordinary Restaurant (Customizes Vegan)</option>
+              <option value="Jain / Satvic">Jain / Satvic / Whole-Food Kitchen</option>
+              <option value="Vegan Home Chef">Vegan Home Chef / Bakery</option>
+              <option value="Vegan Store / Brand">Vegan Store / Brand</option>
+              <option value="Vegan Ice Cream Brand">Vegan Ice Cream Brand</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchKeyword" id="lblKeyword">Dish, Outlet Name, or Keyword</label>
+            <input type="text" id="searchKeyword" placeholder="e.g. dhaba, oil, dal, café, burger..." />
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:4px; justify-content:space-between;">
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnSearch" onclick="runSearch()">🔍 Search Directory</button>
+            <button type="button" class="btn btn-secondary" id="btnUseGps" onclick="detectSearchLocation()">📍 Use My Location</button>
+            <button type="button" class="btn btn-outline" onclick="resetSearch()">Reset</button>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="chkHideClosed" onchange="runSearch()" />
+            <span id="lblHideClosed">Hide Closed Outlets</span>
+          </label>
+        </div>
+        <div id="gpsSearchStatus" class="meta-line" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- RESULTS SUMMARY & CROSS-CHECK BAR -->
+      <div class="card" style="padding:10px 14px;">
+        <div class="btn-row" style="justify-content:space-between;">
+          <div id="resultsSummary" style="font-weight:600; font-size:13px;">Loading directory...</div>
+          <div class="btn-row">
+            <a id="lnkCrossGoogle" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🗺️ Cross-Check Google Maps</a>
+            <a id="lnkCrossApple" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🍎 Search Apple Maps</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLEAN TABULAR OUTPUT -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Outlet &amp; Status</th>
+              <th>Rating &amp; Timings</th>
+              <th>Address &amp; Landmark</th>
+              <th>Contact &amp; Go-To Person</th>
+              <th>Famous For &amp; Staff Experience</th>
+              <th>Maps &amp; Actions</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTbody">
+            <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">Loading outlets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ADD / EXPERIENCE ==================== -->
+    <section id="panelAdd" class="hidden">
+      <div class="card">
+        <h3 class="section-title" id="lblAddTitle">➕ Add Missing Outlet or Share Dining Experience</h3>
+        <div class="info-tip">
+          🔒 <strong>Text-Only &amp; Append-Only:</strong> Existing database entries can never be erased. No photos, no voice files, and no personal info (name/username) are recorded.
+        </div>
+
+        <form id="addForm" onsubmit="submitEntry(event)">
+          <input type="hidden" id="fTargetOutletId" value="" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fSubmissionType">Entry Type *</label>
+              <select id="fSubmissionType" required>
+                <option value="New Outlet / Experience">New Outlet (Not in VNavi Database)</option>
+                <option value="Unmapped Dhaba / Roadside Stop">Unmapped Roadside / Highway Dhaba (Not on Google Maps)</option>
+                <option value="Update / Experience for Existing Outlet">Add Experience / Update Existing Outlet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fDietType">Your Diet / Menu Preference *</label>
+              <select id="fDietType" required>
+                <option value="100% Vegan">100% Vegan (No Dairy, Ghee, Honey)</option>
+                <option value="Plant-Based / Whole Food">Whole-Food Plant-Based</option>
+                <option value="Pure Veg Customized Vegan">Pure Veg Customized Vegan (Oil / No Ghee)</option>
+                <option value="Jain Vegan">Jain + Vegan (No Onion, Garlic, Dairy)</option>
+                <option value="Satvic Vegan">Satvic / Minimal Spice Vegan</option>
+                <option value="Gluten-Free Vegan">Gluten-Free + Vegan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fName">Outlet / Dhaba / Restaurant Name *</label>
+              <input type="text" id="fName" required placeholder="e.g. Sharma Vaishno Dhaba / GreenR Cafe" />
+            </div>
+            <div class="field">
+              <label for="fCategory">Food Menu / Outlet Category *</label>
+              <select id="fCategory" required>
+                <option value="100% Vegan Outlet">100% Vegan Outlet</option>
+                <option value="Vegan-Marked Menu Restaurant">Vegan-Marked Menu Restaurant</option>
+                <option value="Vaishno Dhaba / Pure Veg (Customizes Vegan)">Vaishno Dhaba / Pure Veg (Customizes Vegan)</option>
+                <option value="Highway / Roadside Dhaba">Highway / Roadside Dhaba</option>
+                <option value="Hotel / Resort Restaurant">Hotel / Resort Restaurant</option>
+                <option value="Ordinary Restaurant (Customizes Vegan)">Ordinary Restaurant (Customizes Vegan)</option>
+                <option value="Jain / Satvic / Whole-Food Kitchen">Jain / Satvic / Whole-Food Kitchen</option>
+                <option value="Vegan Home Chef / Bakery">Vegan Home Chef / Bakery</option>
+                <option value="Vegan Store / Brand">Vegan Store / Brand</option>
+                <option value="Vegan Ice Cream Brand">Vegan Ice Cream Brand</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="fCity">City / Town / Highway *</label>
+              <input type="text" id="fCity" required placeholder="e.g. New Delhi, Shimla, NH-44" />
+            </div>
+            <div class="field">
+              <label for="fRegion">State / Region</label>
+              <input type="text" id="fRegion" placeholder="e.g. Delhi NCR, Himachal Pradesh" />
+            </div>
+            <div class="field">
+              <label for="fCountry">Country</label>
+              <input type="text" id="fCountry" value="India" placeholder="e.g. India, UK, Thailand" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fAddress">Exact Address / Locality / Highway KM</label>
+              <input type="text" id="fAddress" placeholder="e.g. M Block Market, GK 2 or 2 km before Solan bypass" />
+            </div>
+            <div class="field">
+              <label for="fLandmark">Nearby Landmark on Google Maps</label>
+              <input type="text" id="fLandmark" placeholder="e.g. Opposite Indian Oil Petrol Pump, Near Toll Plaza" />
+            </div>
+          </div>
+
+          <!-- GPS PIN + MAPS LINK -->
+          <div class="card" style="background:#f9fbf8; padding:10px; margin-bottom:10px;">
+            <div class="btn-row" style="justify-content:space-between; margin-bottom:8px;">
+              <span style="font-size:12.5px; font-weight:600; color:var(--primary);">📍 Exact Location Pin (Great for Unmapped Dhabas)</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnPinGps" onclick="captureFormGps()">📍 Pin My Current GPS Location</button>
+            </div>
+            <div class="grid-3">
+              <div class="field" style="margin-bottom:4px;">
+                <label for="fLat">Latitude (Auto-filled)</label>
+                <input type="text" id="fLat" placeholder="e.g. 31.1048" />
+              </div>
+              <div class="field" style="margin-bottom:4px;">
+                <label for="fLng">Longitude (Auto-filled)</label>
+                <input type="text" id="fLng" placeholder="e.g. 77.1734" />
+              </div>
+              <div class="field" style="margin-bottom:4px;">
+                <label for="fGmap">Google Maps Link (Optional — paste if listed)</label>
+                <input type="url" id="fGmap" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+            </div>
+            <div id="formGpsStatus" class="meta-line"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fContact">Outlet Contact Number(s)</label>
+              <input type="tel" id="fContact" placeholder="e.g. 9876543210" />
+            </div>
+            <div class="field">
+              <label for="fGoTo">Go-To Person for Menu Modifications</label>
+              <input type="text" id="fGoTo" placeholder="e.g. Chef Ramesh (understands no ghee/butter/curd)" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fFamous">Famous For / Safe Vegan Order</label>
+              <input type="text" id="fFamous" placeholder="e.g. Yellow dal tadka in mustard oil + plain tandoori roti" />
+            </div>
+            <div class="field">
+              <label for="fStatus">Current Operational Status *</label>
+              <select id="fStatus" required>
+                <option value="Operational">🟢 Operational</option>
+                <option value="Temporarily Closed">🟡 Temporarily Closed</option>
+                <option value="Permanently Closed">🔴 Permanently Closed</option>
+                <option value="Seasonal / Highway Only">🏔️ Seasonal / Highway Only</option>
+                <option value="Unverified - Call Before Going">⚪ Unverified - Call Before Going</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fTimings">Open / Close Timings</label>
+              <input type="text" id="fTimings" placeholder="e.g. 8:00 AM – 10:30 PM (Closed Mondays)" />
+              <div class="pill-row">
+                <span class="pill" onclick="setTiming('Open 24 Hours')">24 Hours</span>
+                <span class="pill" onclick="setTiming('7:00 AM – 11:00 PM')">7 AM – 11 PM</span>
+                <span class="pill" onclick="setTiming('11:00 AM – 11:00 PM')">11 AM – 11 PM</span>
+                <span class="pill" onclick="setTiming('Lunch & Dinner Only')">Lunch &amp; Dinner</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Food &amp; Vegan Experience Rating (1–5 ⭐)</label>
+              <div class="stars-picker" id="starsPicker">
+                <span class="star-item" data-val="1" onclick="setRating(1)">★</span>
+                <span class="star-item" data-val="2" onclick="setRating(2)">★</span>
+                <span class="star-item" data-val="3" onclick="setRating(3)">★</span>
+                <span class="star-item" data-val="4" onclick="setRating(4)">★</span>
+                <span class="star-item" data-val="5" onclick="setRating(5)">★</span>
+              </div>
+              <input type="hidden" id="fRating" value="" />
+              <div id="ratingLabel" class="meta-line">Tap stars to rate the vegan food quality</div>
+            </div>
+          </div>
+
+          <!-- UNLIMITED STAFF INTERACTION & VOICE-TO-TEXT ASSISTANT -->
+          <div class="field">
+            <div class="voice-bar">
+              <label for="fNotes" style="margin:0;">Staff Interaction &amp; Detailed Dining Experience (No Character Limit)</label>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btnVoiceToggle" onclick="toggleVoiceDictation()">🎙️ Speak to Type</button>
+              </div>
+            </div>
+            <div id="voiceHelperTip" class="meta-line" style="margin-bottom:6px;">
+              🎙️ <strong>Voice-to-Text Tip:</strong> Tap the microphone on your phone keyboard to dictate in any language — converts directly to text; your voice is never recorded or stored.
+            </div>
+            <textarea id="fNotes" placeholder="Describe your conversation with the staff/chef, what ingredients they adjusted (e.g., cooked in mustard oil instead of ghee, skipped cream/curd), taste, cleanliness, and any tips for fellow travelers..."></textarea>
+            <div class="meta-line" id="charCountInfo">0 words • 0 characters (unlimited — auto-splits cleanly if very long)</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnSubmitForm">✅ Save Safely to VNavi Database</button>
+          <div id="submitStatus" class="status-msg"></div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-note">
+    VNavi Bot (@vnavi_bot) • Free Community Plant-Based Dining Guide • Text-Only &amp; Privacy-First
+  </div>
+</main>
+
+<!-- REPORT CLOSED / STATUS MODAL -->
+<div id="reportModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 class="section-title" style="color:var(--danger);">⚠️ Report Closed or Outdated Info</h3>
+    <p id="reportOutletLabel" style="font-weight:600; margin:0 0 10px 0;"></p>
+    <input type="hidden" id="repOutletId" />
+    <input type="hidden" id="repOutletName" />
+    <div class="field">
+      <label for="repStatus">What did you observe on ground?</label>
+      <select id="repStatus">
+        <option value="Permanently Closed">🔴 Outlet Does Not Exist / Permanently Closed</option>
+        <option value="Temporarily Closed">🟡 Temporarily Closed / Under Renovation</option>
+        <option value="No Longer Vegan-Friendly">⚠️ Menu Changed / No Longer Serves Vegan</option>
+        <option value="Wrong Address / Phone">📍 Location or Contact Details Changed</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="repNote">Quick Note (Shown immediately at the top for other travelers)</label>
+      <textarea id="repNote" style="min-height:80px;" placeholder="e.g. Visited today, shop is shut and replaced by a bakery."></textarea>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="closeReportModal()">Cancel</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmReport" onclick="submitStatusReport()">Submit Alert</button>
+    </div>
+    <div id="repMsg" class="status-msg"></div>
+  </div>
+</div>
+
+<script>
+  // =====================================================================
+  // STEP 3 CONFIGURATION — PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+  // Example: const API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
+  // =====================================================================
+  let API_URL = 'https://script.google.com/macros/s/AKfycbz84D5mka1jjV9F6ljNbPipiCu3Hlucfz8rESZAsfPHKSsJIG8xKWbH38Rut5VWxaI/exec';
+
+  // Telegram WebApp Init (Privacy-first: we intentionally DO NOT read or store user personal info)
+  const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  // App State
+  let currentPasscode = localStorage.getItem('vnavi_passcode') || '';
+  let currentLang = localStorage.getItem('vnavi_lang') || 'en';
+  let currentResults = [];
+  let userSearchCoords = null;
+  let recognition = null;
+  let isRecording = false;
+
+  // Lightweight Built-in UI Labels (Instant, $0)
+  const UI_STRINGS = {
+    en: {
+      subtitle: 'Global Vegan & Plant-Based Dining Guide',
+      tabSearch: '🔍 Search Outlets',
+      tabAdd: '➕ Add Outlet / Experience',
+      btnSearch: '🔍 Search Directory',
+      btnGps: '📍 Use My Location',
+      hideClosed: 'Hide Closed Outlets',
+      addTitle: '➕ Add Missing Outlet or Share Dining Experience'
+    },
+    hi: {
+      subtitle: 'वैश्विक वीगन और प्लांट-बेस्ड डाइनिंग गाइड',
+      tabSearch: '🔍 आउटलेट खोजें',
+      tabAdd: '➕ नया आउटलेट / अनुभव जोड़ें',
+      btnSearch: '🔍 डायरेक्टरी खोजें',
+      btnGps: '📍 मेरी लोकेशन',
+      hideClosed: 'बंद आउटलेट छुपाएं',
+      addTitle: '➕ नया आउटलेट जोड़ें या अपना अनुभव लिखें'
+    },
+    es: {
+      subtitle: 'Guía Global de Comida Vegana y Plant-Based',
+      tabSearch: '🔍 Buscar Lugares',
+      tabAdd: '➕ Añadir Lugar / Experiencia',
+      btnSearch: '🔍 Buscar',
+      btnGps: '📍 Mi Ubicación',
+      hideClosed: 'Ocultar Cerrados',
+      addTitle: '➕ Añadir Restaurante o Experiencia'
+    },
+    fr: {
+      subtitle: 'Guide Mondial de Restauration Végane',
+      tabSearch: '🔍 Rechercher',
+      tabAdd: '➕ Ajouter / Expérience',
+      btnSearch: '🔍 Rechercher',
+      btnGps: '📍 Ma Position',
+      hideClosed: 'Masquer Fermés',
+      addTitle: '➕ Ajouter un Lieu ou Partager une Expérience'
+    },
+    de: {
+      subtitle: 'Weltweiter Vegan & Plant-Based Guide',
+      tabSearch: '🔍 Orte Suchen',
+      tabAdd: '➕ Ort / Erfahrung Hinzufügen',
+      btnSearch: '🔍 Suchen',
+      btnGps: '📍 Mein Standort',
+      hideClosed: 'Geschlossene Ausblenden',
+      addTitle: '➕ Neuen Ort oder Erfahrung Hinzufügen'
+    }
+  };
+
+  // Speech Recognition Language Codes
+  const SPEECH_LOCALES = {
+    en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN', ta: 'ta-IN', te: 'te-IN',
+    kn: 'kn-IN', mr: 'mr-IN', gu: 'gu-IN', bn: 'bn-IN', es: 'es-ES',
+    fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pt: 'pt-PT', ja: 'ja-JP',
+    ko: 'ko-KR', ar: 'ar-SA', 'zh-CN': 'zh-CN', ru: 'ru-RU'
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    // Allow fallback API URL saved in browser if not hardcoded yet
+    if (!API_URL || API_URL === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE') {
+      const savedApi = localStorage.getItem('vnavi_api_url');
+      if (savedApi) API_URL = savedApi;
+    }
+
+    // Apply language preference
+    const langEl = document.getElementById('langSelect');
+    langEl.value = currentLang;
+    applyUiLanguage(currentLang);
+    langEl.addEventListener('change', (e) => {
+      currentLang = e.target.value;
+      localStorage.setItem('vnavi_lang', currentLang);
+      applyUiLanguage(currentLang);
+    });
+
+    // Share button
+    document.getElementById('btnShareApp').addEventListener('click', shareCurrentView);
+
+    // Live character/word counter
+    document.getElementById('fNotes').addEventListener('input', updateCharCounter);
+
+    // Detect browser Web Speech API capability safely
+    initVoiceAssistant();
+
+    // Enter-key shortcuts for mobile & desktop keyboards
+    document.getElementById('passcodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockApp();
+    });
+    ['searchLocation', 'searchKeyword'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); runSearch(); }
+      });
+    });
+
+    // Read deep-linked URL filters (?location=...&category=...) or Telegram startapp param (zero user info read)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('location')) document.getElementById('searchLocation').value = urlParams.get('location');
+    if (urlParams.get('category')) document.getElementById('searchCategory').value = urlParams.get('category');
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param && !urlParams.get('location')) {
+      document.getElementById('searchLocation').value = decodeURIComponent(tg.initDataUnsafe.start_param.replace(/_/g, ' '));
+    }
+
+    // Boot check
+    if (!API_URL || API_URL === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE') {
+      document.getElementById('setupCard').classList.remove('hidden');
+    } else {
+      checkConnectionAndStart();
+    }
+  });
+
+  function saveManualApiUrl() {
+    const val = document.getElementById('setupApiInput').value.trim();
+    if (!val.startsWith('https://script.google.com/')) {
+      alert('Please paste a valid Google Apps Script URL starting with https://script.google.com/');
+      return;
+    }
+    API_URL = val;
+    localStorage.setItem('vnavi_api_url', val);
+    document.getElementById('setupCard').classList.add('hidden');
+    checkConnectionAndStart();
+  }
+
+  async function checkConnectionAndStart() {
+    try {
+      const res = await fetch(`${API_URL}?action=ping&passcode=${encodeURIComponent(currentPasscode)}`);
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('lockCard').classList.add('hidden');
+        document.getElementById('appBody').classList.remove('hidden');
+        runSearch();
+      } else if (data.error === 'LOCKED') {
+        document.getElementById('lockCard').classList.remove('hidden');
+        document.getElementById('appBody').classList.add('hidden');
+      } else {
+        showLockError('Backend error: ' + (data.error || 'Unknown error'));
+      }
+    } catch (err) {
+      document.getElementById('setupCard').classList.remove('hidden');
+      alert('Could not connect to your Google Sheet script. Please check that the Apps Script URL is correct and deployed with Access: Anyone.');
+    }
+  }
+
+  async function unlockApp() {
+    const code = document.getElementById('passcodeInput').value.trim();
+    if (!code) return;
+    currentPasscode = code;
+    try {
+      const res = await fetch(`${API_URL}?action=ping&passcode=${encodeURIComponent(currentPasscode)}`);
+      const data = await res.json();
+      if (data.ok) {
+        localStorage.setItem('vnavi_passcode', currentPasscode);
+        document.getElementById('lockCard').classList.add('hidden');
+        document.getElementById('appBody').classList.remove('hidden');
+        runSearch();
+      } else {
+        showLockError(data.message || 'Incorrect passcode.');
+      }
+    } catch (err) {
+      showLockError('Network error while checking passcode.');
+    }
+  }
+
+  function showLockError(msg) {
+    const el = document.getElementById('lockErr');
+    el.className = 'status-msg status-err';
+    el.textContent = msg;
+  }
+
+  function switchTab(tab) {
+    const isSearch = tab === 'search';
+    document.getElementById('panelSearch').classList.toggle('hidden', !isSearch);
+    document.getElementById('panelAdd').classList.toggle('hidden', isSearch);
+    document.getElementById('tabSearch').classList.toggle('active', isSearch);
+    document.getElementById('tabAdd').classList.toggle('active', !isSearch);
+  }
+
+  function applyUiLanguage(lang) {
+    const t = UI_STRINGS[lang] || UI_STRINGS.en;
+    document.getElementById('uiSubtitle').textContent = t.subtitle;
+    document.getElementById('tabSearch').textContent = t.tabSearch;
+    document.getElementById('tabAdd').textContent = t.tabAdd;
+    document.getElementById('btnSearch').textContent = t.btnSearch;
+    document.getElementById('btnUseGps').textContent = t.btnGps;
+    document.getElementById('lblHideClosed').textContent = t.hideClosed;
+    document.getElementById('lblAddTitle').textContent = t.addTitle;
+  }
+
+  // ==================== SEARCH & TABULAR RENDER ====================
+  async function runSearch() {
+    const loc = document.getElementById('searchLocation').value.trim();
+    const cat = document.getElementById('searchCategory').value;
+    const kw = document.getElementById('searchKeyword').value.trim();
+    const hideClosed = document.getElementById('chkHideClosed').checked;
+
+    updateCrossCheckLinks(loc, cat, kw);
+
+    const tbody = document.getElementById('resultsTbody');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--muted);">Searching VNavi directory...</td></tr>';
+
+    try {
+      const qs = new URLSearchParams({
+        action: 'search',
+        passcode: currentPasscode,
+        location: loc,
+        category: cat,
+        keyword: kw,
+        hideClosed: String(hideClosed)
+      });
+      const res = await fetch(`${API_URL}?${qs.toString()}`);
+      const data = await res.json();
+
+      if (!data.ok) {
+        if (data.error === 'LOCKED') {
+          document.getElementById('lockCard').classList.remove('hidden');
+          document.getElementById('appBody').classList.add('hidden');
+          return;
+        }
+        throw new Error(data.error || 'Search failed');
+      }
+
+      currentResults = data.results || [];
+      document.getElementById('resultsSummary').textContent =
+        `Showing ${currentResults.length} outlet${currentResults.length === 1 ? '' : 's'} from VNavi Directory`;
+
+      renderTable(currentResults);
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--danger);">Error loading results: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function updateCrossCheckLinks(loc, cat, kw) {
+    const parts = ['vegan plant based'];
+    if (cat && cat !== 'all') parts.push(cat);
+    if (kw) parts.push(kw);
+    if (loc) parts.push('in ' + loc);
+    const queryStr = parts.join(' ');
+
+    const gLink = userSearchCoords && !loc
+      ? `https://www.google.com/maps/search/${encodeURIComponent(queryStr)}/@${userSearchCoords.lat},${userSearchCoords.lng},13z`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryStr)}`;
+
+    const aLink = userSearchCoords && !loc
+      ? `https://maps.apple.com/?q=${encodeURIComponent(queryStr)}&sll=${userSearchCoords.lat},${userSearchCoords.lng}`
+      : `https://maps.apple.com/?q=${encodeURIComponent(queryStr)}`;
+
+    document.getElementById('lnkCrossGoogle').href = gLink;
+    document.getElementById('lnkCrossApple').href = aLink;
+  }
+
+  function renderTable(rows) {
+    const tbody = document.getElementById('resultsTbody');
+    if (!rows.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding:24px;">
+            <div style="margin-bottom:8px;">No matching outlets in your VNavi database yet.</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('add')">➕ Add This Outlet / Dhaba</button>
+          </td>
+        </tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((item, idx) => {
+      // Closed / Outdated warning shown prominently AT THE VERY TOP
+      let warningHtml = '';
+      if (item.closedWarning) {
+        const w = item.closedWarning;
+        warningHtml = `
+          <div class="closed-banner">
+            🔴 ${escapeHtml(w.status.toUpperCase())} (${escapeHtml(w.timestamp || 'Recent')}): ${escapeHtml(w.note || 'Reported by a traveler')}
+          </div>`;
+      } else if (item.isClosed) {
+        warningHtml = `<div class="closed-banner">🔴 PERMANENTLY CLOSED — Do not travel here without confirming.</div>`;
+      }
+
+      const statusBadge = getStatusBadge(item.status);
+      const ratingHtml = item.rating
+        ? `<div style="font-weight:700; color:#b45309;">⭐ ${item.rating.toFixed(1)} / 5 ${item.ratingCount ? `<span style="font-weight:400; color:var(--muted);">(${item.ratingCount})</span>` : ''}</div>`
+        : `<div class="meta-line">No VNavi rating yet</div>`;
+
+      const timingsHtml = item.timings
+        ? `<div class="meta-line">🕒 ${escapeHtml(item.timings)}</div>`
+        : `<div class="meta-line">🕒 Timings not added</div>`;
+
+      const addressLines = [item.address, item.city, item.region].filter(Boolean).join(', ');
+      const landmarkHtml = item.landmark ? `<div class="meta-line">🏁 Near: ${escapeHtml(item.landmark)}</div>` : '';
+
+      const contactHtml = formatContacts(item.contact);
+      const goToHtml = item.goToPerson
+        ? `<div class="meta-line" style="color:var(--primary); font-weight:600;">👤 Go-To: ${escapeHtml(item.goToPerson)}</div>`
+        : '';
+
+      const famousHtml = item.famousFor
+        ? `<div style="font-weight:600; margin-bottom:4px;">🍽️ ${escapeHtml(item.famousFor)}</div>`
+        : '';
+
+      const notesHtml = item.notes
+        ? `<div id="noteText_${idx}" class="notes-box notes-collapsed">${escapeHtml(item.notes)}</div>
+           <div class="btn-row" style="margin-top:5px;">
+             ${item.notes.length > 160 ? `<button type="button" class="btn btn-outline btn-sm" onclick="toggleNoteExpand(${idx}, this)">Read More</button>` : ''}
+             <button type="button" class="btn btn-outline btn-sm" onclick="translateNote(${idx}, this)">🌐 Translate</button>
+           </div>`
+        : `<div class="meta-line">No staff experience notes yet.</div>`;
+
+      const gMapHref = item.googleMaps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((item.name + ' ' + addressLines).trim())}`;
+      const aMapHref = item.appleMaps || `https://maps.apple.com/?q=${encodeURIComponent((item.name + ' ' + addressLines).trim())}`;
+
+      return `
+        <tr class="${item.isClosed ? 'row-closed' : ''}">
+          <td>
+            ${warningHtml}
+            <div class="outlet-name">${escapeHtml(item.name)}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;">
+              <span class="badge badge-cat">${escapeHtml(item.category || 'Outlet')}</span>
+              ${statusBadge}
+            </div>
+            ${item.lastVerified ? `<div class="meta-line">Verified: ${escapeHtml(item.lastVerified)}</div>` : ''}
+          </td>
+          <td>
+            ${ratingHtml}
+            ${timingsHtml}
+          </td>
+          <td>
+            <div>${escapeHtml(addressLines || '—')}</div>
+            ${landmarkHtml}
+          </td>
+          <td>
+            ${contactHtml}
+            ${goToHtml}
+          </td>
+          <td>
+            ${famousHtml}
+            ${notesHtml}
+          </td>
+          <td>
+            <div class="btn-row" style="flex-direction:column; align-items:stretch; gap:5px; min-width:130px;">
+              <a href="${escapeAttr(gMapHref)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🗺️ Google Maps &amp; Reviews</a>
+              <a href="${escapeAttr(aMapHref)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🍎 Apple Maps</a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="prefillExperience(${idx})">✍️ Add Experience</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openReportModal(${idx})">⚠️ Report Closed</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function getStatusBadge(status) {
+    const s = (status || '').toLowerCase();
+    if (s.includes('permanently closed')) return `<span class="badge badge-closed">🔴 Permanently Closed</span>`;
+    if (s.includes('temporarily closed')) return `<span class="badge badge-temp">🟡 Temp. Closed</span>`;
+    if (s.includes('seasonal')) return `<span class="badge badge-seasonal">🏔️ Seasonal</span>`;
+    if (s.includes('operational')) return `<span class="badge badge-open">🟢 Operational</span>`;
+    return `<span class="badge badge-unverified">⚪ ${escapeHtml(status || 'Unverified')}</span>`;
+  }
+
+  function formatContacts(contactStr) {
+    if (!contactStr) return '<div class="meta-line">No phone listed</div>';
+    return contactStr.split('/').map(p => p.trim()).filter(Boolean).map(num => {
+      const clean = num.replace(/[^0-9+]/g, '');
+      return `<div><a href="tel:${escapeAttr(clean)}" style="color:var(--primary); font-weight:600; text-decoration:none;">📞 ${escapeHtml(num)}</a></div>`;
+    }).join('');
+  }
+
+  function toggleNoteExpand(idx, btn) {
+    const el = document.getElementById('noteText_' + idx);
+    const collapsed = el.classList.toggle('notes-collapsed');
+    btn.textContent = collapsed ? 'Read More' : 'Show Less';
+  }
+
+  async function translateNote(idx, btn) {
+    const targetLang = document.getElementById('langSelect').value;
+    const item = currentResults[idx];
+    if (!item || !item.notes) return;
+
+    const noteEl = document.getElementById('noteText_' + idx);
+    btn.disabled = true;
+    btn.textContent = 'Translating...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          passcode: currentPasscode,
+          action: 'translate',
+          text: item.notes,
+          lang: targetLang
+        })
+      });
+      const data = await res.json();
+      if (data.ok && data.translated) {
+        noteEl.textContent = data.translated;
+        noteEl.classList.remove('notes-collapsed');
+        btn.textContent = '✅ Translated';
+      } else {
+        throw new Error(data.error || 'Translation unavailable');
+      }
+    } catch (err) {
+      btn.textContent = '🌐 Retry';
+      alert('Translation failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function resetSearch() {
+    document.getElementById('searchLocation').value = '';
+    document.getElementById('searchCategory').value = 'all';
+    document.getElementById('searchKeyword').value = '';
+    document.getElementById('chkHideClosed').checked = false;
+    userSearchCoords = null;
+    document.getElementById('gpsSearchStatus').textContent = '';
+    runSearch();
+  }
+
+  // Free GPS Location Detection for Search
+  function detectSearchLocation() {
+    const statusEl = document.getElementById('gpsSearchStatus');
+    if (!navigator.geolocation) {
+      statusEl.textContent = 'GPS is not supported on this device/browser. Please type your city above.';
+      return;
+    }
+    statusEl.textContent = 'Detecting your current location...';
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const lat = pos.coords.latitude.toFixed(5);
+      const lng = pos.coords.longitude.toFixed(5);
+      userSearchCoords = { lat, lng };
+      statusEl.textContent = `GPS locked (${lat}, ${lng}). Looking up city name...`;
+
+      try {
+        const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+        const geo = await resp.json();
+        const addr = geo.address || {};
+        const place = addr.city || addr.town || addr.suburb || addr.county || addr.state_district || '';
+        if (place) {
+          document.getElementById('searchLocation').value = place;
+          statusEl.textContent = `📍 Detected: ${place} (${lat}, ${lng})`;
+        } else {
+          statusEl.textContent = `📍 GPS locked (${lat}, ${lng}). Use "Cross-Check Google Maps" for exact nearby results.`;
+        }
+      } catch (e) {
+        statusEl.textContent = `📍 GPS locked (${lat}, ${lng}).`;
+      }
+      runSearch();
+    }, (err) => {
+      statusEl.textContent = 'Could not access GPS permission (' + err.message + '). You can type your city/area manually.';
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  // ==================== ADD OUTLET / EXPERIENCE FORM ====================
+  function prefillExperience(idx) {
+    const item = currentResults[idx];
+    if (!item) return;
+    document.getElementById('fSubmissionType').value = 'Update / Experience for Existing Outlet';
+    document.getElementById('fTargetOutletId').value = item.id || '';
+    document.getElementById('fName').value = item.name || '';
+    const catSelect = document.getElementById('fCategory');
+    if (item.category && Array.from(catSelect.options).some(o => o.value === item.category)) {
+      catSelect.value = item.category;
+    }
+    document.getElementById('fCity').value = item.city || '';
+    document.getElementById('fRegion').value = item.region || '';
+    document.getElementById('fCountry').value = item.country || 'India';
+    document.getElementById('fAddress').value = item.address || '';
+    document.getElementById('fLandmark').value = item.landmark || '';
+    document.getElementById('fContact').value = item.contact || '';
+    document.getElementById('fGoTo').value = item.goToPerson || '';
+    document.getElementById('fFamous').value = item.famousFor || '';
+    document.getElementById('fTimings').value = item.timings || '';
+    document.getElementById('fGmap').value = item.googleMaps || '';
+
+    switchTab('add');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setTiming(val) {
+    document.getElementById('fTimings').value = val;
+  }
+
+  function setRating(val) {
+    document.getElementById('fRating').value = val;
+    const labels = ['', '1 ★ — Poor / Difficult', '2 ★ — Limited Options', '3 ★ — Good / Acceptable', '4 ★ — Great Vegan Food', '5 ★ — Chef-Recommended Must Visit!'];
+    document.getElementById('ratingLabel').textContent = labels[val] || '';
+    document.querySelectorAll('#starsPicker .star-item').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.val) <= val);
+    });
+  }
+
+  function captureFormGps() {
+    const statusEl = document.getElementById('formGpsStatus');
+    if (!navigator.geolocation) {
+      statusEl.textContent = 'GPS unavailable on this device.';
+      return;
+    }
+    statusEl.textContent = 'Pinning current GPS coordinates...';
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      document.getElementById('fLat').value = lat;
+      document.getElementById('fLng').value = lng;
+      statusEl.textContent = `✅ Pinned: ${lat}, ${lng}`;
+
+      // Auto-fill city/state/country if currently blank
+      if (!document.getElementById('fCity').value.trim()) {
+        try {
+          const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+          const geo = await resp.json();
+          const a = geo.address || {};
+          document.getElementById('fCity').value = a.city || a.town || a.village || a.county || '';
+          if (!document.getElementById('fRegion').value.trim()) document.getElementById('fRegion').value = a.state || '';
+          if (a.country) document.getElementById('fCountry').value = a.country;
+        } catch (e) {}
+      }
+    }, (err) => {
+      statusEl.textContent = 'GPS permission denied or unavailable (' + err.message + ').';
+    }, { enableHighAccuracy: true, timeout: 12000 });
+  }
+
+  // Dual-Mode Voice-to-Text Assistant (Zero Audio Recorded or Stored)
+  function initVoiceAssistant() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('btnVoiceToggle');
+    const tip = document.getElementById('voiceHelperTip');
+
+    if (!SpeechRec) {
+      btn.classList.add('hidden');
+      return;
+    }
+
+    btn.classList.remove('hidden');
+    tip.innerHTML = '🎙️ <strong>Voice-to-Text Ready:</strong> Tap <em>Speak to Type</em> (or use your phone keyboard mic). Speech converts straight to text — no audio is ever saved.';
+
+    recognition = new SpeechRec();
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript + ' ';
+        }
+      }
+      if (transcript) {
+        const box = document.getElementById('fNotes');
+        box.value = (box.value ? box.value.trimEnd() + ' ' : '') + transcript.trim();
+        updateCharCounter();
+      }
+    };
+
+    recognition.onerror = () => {
+      stopVoiceDictation();
+    };
+
+    recognition.onend = () => {
+      stopVoiceDictation();
+    };
+  }
+
+  function toggleVoiceDictation() {
+    if (!recognition) return;
+    if (isRecording) {
+      recognition.stop();
+      stopVoiceDictation();
+    } else {
+      recognition.lang = SPEECH_LOCALES[currentLang] || 'en-IN';
+      try {
+        recognition.start();
+        isRecording = true;
+        const btn = document.getElementById('btnVoiceToggle');
+        btn.classList.add('recording');
+        btn.textContent = '⏹️ Stop Speaking';
+      } catch (e) {
+        stopVoiceDictation();
+      }
+    }
+  }
+
+  function stopVoiceDictation() {
+    isRecording = false;
+    const btn = document.getElementById('btnVoiceToggle');
+    btn.classList.remove('recording');
+    btn.textContent = '🎙️ Speak to Type';
+  }
+
+  function updateCharCounter() {
+    const txt = document.getElementById('fNotes').value;
+    const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+    document.getElementById('charCountInfo').textContent =
+      `${words.toLocaleString()} words • ${txt.length.toLocaleString()} characters (unlimited — auto-splits cleanly if very long)`;
+  }
+
+  async function submitEntry(e) {
+    e.preventDefault();
+    if (isRecording && recognition) recognition.stop();
+
+    const btn = document.getElementById('btnSubmitForm');
+    const msg = document.getElementById('submitStatus');
+    btn.disabled = true;
+    btn.textContent = 'Saving safely...';
+    msg.className = 'status-msg';
+    msg.textContent = '';
+
+    const payload = {
+      passcode: currentPasscode,
+      submissionType: document.getElementById('fSubmissionType').value,
+      targetOutletId: document.getElementById('fTargetOutletId').value,
+      name: document.getElementById('fName').value.trim(),
+      category: document.getElementById('fCategory').value,
+      dietType: document.getElementById('fDietType').value,
+      city: document.getElementById('fCity').value.trim(),
+      region: document.getElementById('fRegion').value.trim(),
+      country: document.getElementById('fCountry').value.trim(),
+      address: document.getElementById('fAddress').value.trim(),
+      landmark: document.getElementById('fLandmark').value.trim(),
+      lat: document.getElementById('fLat').value.trim(),
+      lng: document.getElementById('fLng').value.trim(),
+      googleMaps: document.getElementById('fGmap').value.trim(),
+      contact: document.getElementById('fContact').value.trim(),
+      goToPerson: document.getElementById('fGoTo').value.trim(),
+      famousFor: document.getElementById('fFamous').value.trim(),
+      timings: document.getElementById('fTimings').value.trim(),
+      status: document.getElementById('fStatus').value,
+      rating: document.getElementById('fRating').value,
+      notes: document.getElementById('fNotes').value,
+      language: currentLang
+    };
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!data.ok) throw new Error(data.error || 'Could not save entry');
+
+      msg.className = 'status-msg status-ok';
+      msg.innerHTML = `
+        <strong>✅ Saved Safely! (ID: ${escapeHtml(data.submissionId)})</strong><br/>
+        Appended to your <code>Submissions_Log</code> without altering any existing data.
+        <div class="btn-row" style="margin-top:8px;">
+          ${data.googleMaps ? `<a href="${escapeAttr(data.googleMaps)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🗺️ Open Google Maps Link</a>` : ''}
+          ${data.appleMaps ? `<a href="${escapeAttr(data.appleMaps)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🍎 Open Apple Maps Link</a>` : ''}
+          <a href="https://www.google.com/maps/@${payload.lat || '28.6139'},${payload.lng || '77.2090'},15z" target="_blank" rel="noopener" class="btn btn-outline btn-sm">➕ Also Add Missing Place on Google Maps</a>
+        </div>`;
+
+      document.getElementById('addForm').reset();
+      document.getElementById('fCountry').value = 'India';
+      document.getElementById('fTargetOutletId').value = '';
+      setRating(0);
+      updateCharCounter();
+    } catch (err) {
+      msg.className = 'status-msg status-err';
+      msg.textContent = 'Error saving submission: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✅ Save Safely to VNavi Database';
+    }
+  }
+
+  // ==================== INSTANT REPORT CLOSED MODAL ====================
+  function openReportModal(idx) {
+    const item = currentResults[idx];
+    if (!item) return;
+    document.getElementById('repOutletId').value = item.id;
+    document.getElementById('repOutletName').value = item.name;
+    document.getElementById('reportOutletLabel').textContent = `${item.name} (${item.city || item.address || 'Directory'})`;
+    document.getElementById('repNote').value = '';
+    const msg = document.getElementById('repMsg');
+    msg.className = 'status-msg';
+    msg.textContent = '';
+    document.getElementById('reportModal').classList.remove('hidden');
+  }
+
+  function closeReportModal() {
+    document.getElementById('reportModal').classList.add('hidden');
+  }
+
+  async function submitStatusReport() {
+    const btn = document.getElementById('btnConfirmReport');
+    const msg = document.getElementById('repMsg');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          passcode: currentPasscode,
+          action: 'report_status',
+          outletId: document.getElementById('repOutletId').value,
+          outletName: document.getElementById('repOutletName').value,
+          reportedStatus: document.getElementById('repStatus').value,
+          note: document.getElementById('repNote').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Failed to submit alert');
+
+      msg.className = 'status-msg status-ok';
+      msg.textContent = '✅ Alert saved! This warning is now visible immediately at the top of the listing.';
+      setTimeout(() => {
+        closeReportModal();
+        runSearch();
+      }, 1100);
+    } catch (err) {
+      msg.className = 'status-msg status-err';
+      msg.textContent = 'Error: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Alert';
+    }
+  }
+
+  // ==================== SHARE RESULTS ====================
+  async function shareCurrentView() {
+    const loc = document.getElementById('searchLocation').value.trim();
+    const cat = document.getElementById('searchCategory').value;
+    const baseUrl = window.location.origin + window.location.pathname;
+    const params = new URLSearchParams();
+    if (loc) params.set('location', loc);
+    if (cat && cat !== 'all') params.set('category', cat);
+
+    const shareUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
+    const shareText = loc
+      ? `Check out vegan & plant-based dining options in ${loc} on VNavi Bot (@vnavi_bot):`
+      : `Find vegan cafés, hotel restaurants & Vaishno dhabas on VNavi Bot (@vnavi_bot):`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'VNavi Bot — Vegan Dining Guide', text: shareText, url: shareUrl });
+        return;
+      } catch (e) {}
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+      alert('Share link copied to clipboard! Paste it on WhatsApp, Instagram, or Telegram.');
+    } catch (e) {
+      prompt('Copy this link to share:', shareUrl);
+    }
+  }
+
+  // Safe HTML Escapers
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+</script>
+</body>
+</html>
