@@ -29,6 +29,10 @@
 
     * { box-sizing: border-box; }
 
+    html, body {
+      overscroll-behavior-y: contain;
+    }
+
     body {
       margin: 0;
       padding: 0;
@@ -37,6 +41,7 @@
       color: var(--text);
       font-size: 14px;
       line-height: 1.45;
+      -webkit-overflow-scrolling: touch;
     }
 
     header {
@@ -283,9 +288,27 @@
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: #fff;
+    }
+
+    .btn-back-top {
+      position: fixed;
+      right: 14px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      z-index: 60;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
     }
 
     table {
@@ -1005,13 +1028,15 @@
   </div>
 </div>
 
+<button type="button" id="btnBackToTop" class="btn-back-top hidden" onclick="scrollToTop()" title="Back to top">⬆️ Top</button>
+
 <script>
   // =====================================================================
   // CONFIGURATION — PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
   // (Only 1 match in this entire file! Keep the single quotes intact.)
   // Example: let API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
   // =====================================================================
-  let API_URL = 'https://script.google.com/macros/s/AKfycbz84D5mka1jjV9F6ljNbPipiCu3Hlucfz8rESZAsfPHKSsJIG8xKWbH38Rut5VWxaI/exec';
+  let API_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
 
   function isApiConfigured() {
     return Boolean(API_URL && API_URL.startsWith('https://script.google.com/'));
@@ -1022,7 +1047,36 @@
   if (tg) {
     tg.ready();
     tg.expand();
+    // Prevent iPhone/Android Telegram from minimizing the Mini App when scrolling back up
+    if (typeof tg.disableVerticalSwipes === 'function') {
+      tg.disableVerticalSwipes();
+    }
+    if (typeof tg.onEvent === 'function') {
+      tg.onEvent('viewportChanged', () => {
+        if (typeof tg.disableVerticalSwipes === 'function') {
+          tg.disableVerticalSwipes();
+        }
+      });
+    }
   }
+
+  // Fallback for older Telegram iOS builds without disableVerticalSwipes
+  if (tg && typeof tg.disableVerticalSwipes !== 'function') {
+    document.addEventListener('touchstart', () => {
+      if (window.scrollY === 0 && document.documentElement.scrollHeight > window.innerHeight) {
+        window.scrollTo(0, 1);
+      }
+    }, { passive: true });
+  }
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('btnBackToTop');
+    if (btn) btn.classList.toggle('hidden', window.scrollY < 260);
+  }, { passive: true });
 
   // Hybrid Storage: localStorage + Telegram CloudStorage backup
   // Survives iPhone cache clears & syncs unlock/language across iPhone, Android & Mac
