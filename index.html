@@ -540,11 +540,62 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
 
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
     .footer-note {
       text-align: center;
       font-size: 11.5px;
       color: var(--muted);
-      padding: 14px 8px 24px;
+      padding: 14px 8px 28px;
+    }
+
+    .footer-disclaimer {
+      max-width: 760px;
+      margin: 10px auto 0;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .footer-disclaimer summary {
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      list-style: none;
+      user-select: none;
+    }
+
+    .footer-disclaimer summary::-webkit-details-marker { display: none; }
+
+    .footer-disclaimer[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: #f9fbf8;
+      color: var(--primary);
+    }
+
+    .footer-disclaimer-body {
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .footer-disclaimer-body p {
+      margin: 0 0 7px 0;
+    }
+
+    .footer-disclaimer-body p:last-child {
+      margin-bottom: 0;
     }
 
     .checkbox-inline {
@@ -824,12 +875,14 @@
 
           <div class="grid-2">
             <div class="field">
-              <label for="fContact">Outlet Contact Number(s)</label>
+              <label for="fContact">Outlet Contact Number(s) — Public Business Numbers Only</label>
               <input type="tel" id="fContact" placeholder="e.g. 9876543210" />
+              <div class="field-hint">🔒 Enter only publicly listed business, restaurant, or official ordering numbers. Do not submit anyone's private personal mobile number without their permission.</div>
             </div>
             <div class="field">
               <label for="fGoTo">Go-To Person for Menu Modifications</label>
               <input type="text" id="fGoTo" placeholder="e.g. Chef Ramesh (understands no ghee/butter/curd)" />
+              <div class="field-hint">Tip: Use first name + role (e.g., <em>Chef Ramesh</em> or <em>Manager Anil</em>) paired with the outlet's official public phone number.</div>
             </div>
           </div>
 
@@ -923,6 +976,7 @@
               <option value="Dietary / WFPB / Oil-Free Idea">🥗 Dietary, WFPB, or Oil-Free Menu Idea</option>
               <option value="Usability / Bug Feedback">🛠️ Usability or Bug Feedback</option>
               <option value="Compassionate Living & Community">🌱 Compassionate Living &amp; Community Initiative</option>
+              <option value="Privacy / Contact Removal Request">🔒 Request Removal of My Contact / Listing</option>
             </select>
           </div>
 
@@ -1062,6 +1116,18 @@
             </ul>
           </div>
         </details>
+
+        <details class="guide-accordion">
+          <summary>⚖️ Disclaimer, Dietary Safety &amp; Contact Removal</summary>
+          <div class="guide-body">
+            <ul>
+              <li><strong>Community-Sourced Information:</strong> VNavi Bot is a free, volunteer-run directory built from publicly available business information and community dining experiences. Menus, chefs, cooking oils, timings, and operational status can change without notice.</li>
+              <li><strong>Dietary &amp; Allergy Responsibility:</strong> Always verify ingredients, cooking fats (ghee, butter, dairy, oil), and cross-contamination directly with the restaurant or kitchen staff before ordering—especially if you have food allergies or strict dietary requirements. VNavi Bot and its contributors cannot guarantee the accuracy of any listing or meal preparation.</li>
+              <li><strong>Business Contacts &amp; Instant Removal:</strong> Contact numbers listed are intended strictly for publicly available business, restaurant, or official ordering lines—not private personal numbers. If your name, business, or phone number appears here and you would like it edited or removed immediately, tap <strong>⚠️ Report / Remove</strong> on that listing or use the <strong>💡 Suggest</strong> tab, and it will be removed promptly.</li>
+              <li><strong>User Privacy:</strong> VNavi Bot does not collect or store user names, Telegram IDs, photos, or voice recordings.</li>
+            </ul>
+          </div>
+        </details>
       </div>
 
       <div class="btn-row" style="margin-top:12px;">
@@ -1073,28 +1139,42 @@
   </section>
 
   <div class="footer-note">
-    VNavi Bot (@vnavi_bot) • Free Community Plant-Based Dining Guide • Text-Only &amp; Privacy-First
+    <div>VNavi Bot (@vnavi_bot) • Free Community Plant-Based Dining Guide • Text-Only &amp; Privacy-First</div>
+    <details class="footer-disclaimer">
+      <summary>⚖️ Disclaimer, Dietary Notice &amp; Contact Removal (Tap to read)</summary>
+      <div class="footer-disclaimer-body">
+        <p><strong>Community-Sourced Directory:</strong> VNavi Bot is a free, volunteer-run guide built from publicly available business details and traveler experiences. Menus, chefs, cooking fats, timings, and open status may change without notice.</p>
+        <p><strong>Dietary &amp; Allergy Responsibility:</strong> Always confirm ingredients, cooking oils (no ghee/butter/dairy), and cross-contamination directly with kitchen staff before ordering. VNavi Bot and its contributors cannot guarantee meal preparation or listing accuracy.</p>
+        <p><strong>Public Business Contacts &amp; Prompt Removal:</strong> Listed phone numbers are intended strictly for publicly available business or ordering lines—not private personal mobiles. If your name, business, or contact number appears here and you would like it edited or removed immediately, please submit a private removal request below.</p>
+        <p><strong>User Privacy:</strong> VNavi Bot does not collect or store user names, Telegram IDs, photos, or voice recordings.</p>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openRemovalRequest()">🔒 Request Contact / Listing Removal</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('guide')">📖 Open Full Guide</button>
+        </div>
+      </div>
+    </details>
   </div>
 </main>
 
-<!-- REPORT CLOSED / STATUS MODAL -->
+<!-- REPORT CLOSED / STATUS / PRIVACY REMOVAL MODAL -->
 <div id="reportModal" class="modal-backdrop hidden">
   <div class="modal">
-    <h3 class="section-title" style="color:var(--danger);">⚠️ Report Closed or Outdated Info</h3>
+    <h3 class="section-title" style="color:var(--danger);">⚠️ Report Status or Request Removal</h3>
     <p id="reportOutletLabel" style="font-weight:600; margin:0 0 10px 0;"></p>
     <input type="hidden" id="repOutletId" />
     <input type="hidden" id="repOutletName" />
     <div class="field">
-      <label for="repStatus">What did you observe on ground?</label>
-      <select id="repStatus">
+      <label for="repStatus">Reason for Report / Request</label>
+      <select id="repStatus" onchange="updateReportNoteHint()">
         <option value="Permanently Closed">🔴 Outlet Does Not Exist / Permanently Closed</option>
         <option value="Temporarily Closed">🟡 Temporarily Closed / Under Renovation</option>
         <option value="No Longer Vegan-Friendly">⚠️ Menu Changed / No Longer Serves Vegan</option>
         <option value="Wrong Address / Phone">📍 Location or Contact Details Changed</option>
+        <option value="Privacy / Contact Removal Request">🔒 Request Removal of My Contact / Listing</option>
       </select>
     </div>
     <div class="field">
-      <label for="repNote">Quick Note (Shown immediately at the top for other travelers)</label>
+      <label for="repNote" id="repNoteLabel">Quick Note (Shown immediately at the top for other travelers)</label>
       <textarea id="repNote" style="min-height:80px;" placeholder="e.g. Visited today, shop is shut and replaced by a bakery."></textarea>
     </div>
     <div class="btn-row" style="justify-content:flex-end;">
@@ -1113,7 +1193,7 @@
   // (Only 1 match in this entire file! Keep the single quotes intact.)
   // Example: let API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
   // =====================================================================
-  let API_URL = 'https://script.google.com/macros/s/AKfycbz84D5mka1jjV9F6ljNbPipiCu3Hlucfz8rESZAsfPHKSsJIG8xKWbH38Rut5VWxaI/exec';
+  let API_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
 
   function isApiConfigured() {
     return Boolean(API_URL && API_URL.startsWith('https://script.google.com/'));
@@ -1757,7 +1837,7 @@
               <a href="${escapeAttr(gMapHref)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🗺️ Google Maps &amp; Reviews</a>
               <a href="${escapeAttr(aMapHref)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🍎 Apple Maps</a>
               <button type="button" class="btn btn-outline btn-sm" onclick="prefillExperience(${idx})">✍️ Add Experience</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="openReportModal(${idx})">⚠️ Report Closed</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openReportModal(${idx})">⚠️ Report / Remove</button>
             </div>
           </td>
         </tr>`;
@@ -2154,14 +2234,40 @@
     }
   }
 
-  // ==================== INSTANT REPORT CLOSED MODAL ====================
+  // ==================== INSTANT REPORT CLOSED / PRIVACY REMOVAL MODAL ====================
+  function openRemovalRequest() {
+    const topicEl = document.getElementById('sTopic');
+    if (topicEl) topicEl.value = 'Privacy / Contact Removal Request';
+    switchTab('suggest');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateReportNoteHint() {
+    const statusVal = document.getElementById('repStatus').value;
+    const lbl = document.getElementById('repNoteLabel');
+    const noteEl = document.getElementById('repNote');
+    const btn = document.getElementById('btnConfirmReport');
+
+    if (statusVal === 'Privacy / Contact Removal Request') {
+      lbl.textContent = 'Details to Remove or Edit (Sent privately to admin — NOT shown publicly)';
+      noteEl.placeholder = 'e.g. Please remove my phone number / name from this listing.';
+      btn.textContent = 'Send Private Removal Request';
+    } else {
+      lbl.textContent = 'Quick Note (Shown immediately at the top for other travelers)';
+      noteEl.placeholder = 'e.g. Visited today, shop is shut and replaced by a bakery.';
+      btn.textContent = 'Submit Alert';
+    }
+  }
+
   function openReportModal(idx) {
     const item = currentResults[idx];
     if (!item) return;
     document.getElementById('repOutletId').value = item.id;
     document.getElementById('repOutletName').value = item.name;
     document.getElementById('reportOutletLabel').textContent = `${item.name} (${item.city || item.address || 'Directory'})`;
+    document.getElementById('repStatus').value = 'Permanently Closed';
     document.getElementById('repNote').value = '';
+    updateReportNoteHint();
     const msg = document.getElementById('repMsg');
     msg.className = 'status-msg';
     msg.textContent = '';
@@ -2175,38 +2281,57 @@
   async function submitStatusReport() {
     const btn = document.getElementById('btnConfirmReport');
     const msg = document.getElementById('repMsg');
+    const selectedStatus = document.getElementById('repStatus').value;
+    const outletId = document.getElementById('repOutletId').value;
+    const outletName = document.getElementById('repOutletName').value;
+    const noteText = document.getElementById('repNote').value.trim();
+    const isRemoval = selectedStatus === 'Privacy / Contact Removal Request';
+
     btn.disabled = true;
     btn.textContent = 'Submitting...';
 
     try {
+      // Route privacy/contact removal requests PRIVATELY to Community_Suggestions (never shown in public banners)
+      const bodyPayload = isRemoval
+        ? {
+            passcode: currentPasscode,
+            action: 'submit_suggestion',
+            topic: 'Privacy / Contact Removal Request',
+            text: `REMOVAL REQUEST for ${outletName} (${outletId}): ${noteText || 'Please remove contact details / listing promptly.'}`,
+            language: currentLang
+          }
+        : {
+            passcode: currentPasscode,
+            action: 'report_status',
+            outletId: outletId,
+            outletName: outletName,
+            reportedStatus: selectedStatus,
+            note: noteText
+          };
+
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         redirect: 'follow',
-        body: JSON.stringify({
-          passcode: currentPasscode,
-          action: 'report_status',
-          outletId: document.getElementById('repOutletId').value,
-          outletName: document.getElementById('repOutletName').value,
-          reportedStatus: document.getElementById('repStatus').value,
-          note: document.getElementById('repNote').value.trim()
-        })
+        body: JSON.stringify(bodyPayload)
       });
       const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Failed to submit alert');
+      if (!data.ok) throw new Error(data.error || 'Failed to submit request');
 
       msg.className = 'status-msg status-ok';
-      msg.textContent = '✅ Alert saved! This warning is now visible immediately at the top of the listing.';
+      msg.textContent = isRemoval
+        ? '🔒 Private removal request received! The admin will review and remove or update this contact promptly.'
+        : '✅ Alert saved! This warning is now visible immediately at the top of the listing.';
       setTimeout(() => {
         closeReportModal();
-        runSearch();
-      }, 1100);
+        if (!isRemoval) runSearch();
+      }, 1300);
     } catch (err) {
       msg.className = 'status-msg status-err';
       msg.textContent = 'Error: ' + err.message;
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit Alert';
+      updateReportNoteHint();
     }
   }
 

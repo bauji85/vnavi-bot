@@ -55,3 +55,12 @@ Built by a plant-based chef for travelers and diners with selective dietary pref
 1. **Append-Only Database Protection:** Public submissions and closed reports are strictly appended to separate log tabs (`Submissions_Log` and `Status_Reports`) and never overwrite or erase rows in `Verified_Directory`.
 2. **Anonymous by Design:** VNavi Bot does not store Telegram usernames, user IDs, phone numbers, photos, or audio recordings.
 3. **100% Free & Openly Shareable:** Share via `https://t.me/vnavi_bot` on Telegram or via the GitHub Pages URL on any iPhone or Android browser.
+
+---
+
+## ⚖️ Disclaimer & Privacy Notice
+
+* **Community-Sourced Information:** VNavi Bot is a free, volunteer-run directory built from publicly available business information and community dining experiences. Menus, chefs, cooking oils, timings, and operational status can change without notice.
+* **Dietary & Allergy Responsibility:** Always verify ingredients, cooking fats (ghee, butter, dairy, oil), and cross-contamination directly with the restaurant or kitchen staff before ordering—especially if you have food allergies or strict dietary requirements. VNavi Bot and its contributors cannot guarantee the accuracy of any listing or meal preparation.
+* **Business Contacts & Instant Removal:** Contact numbers listed are intended strictly for publicly available business, restaurant, or official ordering lines—not private personal numbers. If your name, business, or phone number appears here and you would like it edited or removed immediately, please tap **⚠️ Report / Remove** or use the **💡 Suggest** tab inside the app and it will be removed promptly.
+* **User Privacy:** VNavi Bot does not collect or store user names, Telegram IDs, photos, or voice recordings.
