@@ -596,7 +596,8 @@
 
 <div class="tabs">
   <button type="button" class="tab-btn active" id="tabSearch" onclick="switchTab('search')">🔍 Search</button>
-  <button type="button" class="tab-btn" id="tabAdd" onclick="switchTab('add')">➕ Add / Review</button>
+  <button type="button" class="tab-btn" id="tabAdd" onclick="switchTab('add')">➕ Add</button>
+  <button type="button" class="tab-btn" id="tabSuggest" onclick="switchTab('suggest')">💡 Suggest</button>
   <button type="button" class="tab-btn" id="tabGuide" onclick="switchTab('guide')">📖 Guide</button>
 </div>
 
@@ -889,7 +890,7 @@
             <div class="voice-bar">
               <label for="fNotes" style="margin:0;">Staff Interaction &amp; Detailed Dining Experience (No Character Limit)</label>
               <div class="btn-row">
-                <button type="button" class="btn btn-secondary btn-sm hidden" id="btnVoiceToggle" onclick="toggleVoiceDictation()">🎙️ Speak to Type</button>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btnVoiceToggle" onclick="toggleVoiceDictation('fNotes', 'btnVoiceToggle')">🎙️ Speak to Type</button>
               </div>
             </div>
             <div id="voiceHelperTip" class="meta-line" style="margin-bottom:6px;">
@@ -901,6 +902,46 @@
 
           <button type="submit" class="btn btn-primary btn-block" id="btnSubmitForm">✅ Save Safely to VNavi Database</button>
           <div id="submitStatus" class="status-msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: COMMUNITY SUGGESTIONS ==================== -->
+    <section id="panelSuggest" class="hidden">
+      <div class="card">
+        <h3 class="section-title" id="lblSuggestTitle">💡 Community Suggestions &amp; Ideas</h3>
+        <div class="info-tip">
+          🌱 <strong>A Community-Led Effort Toward Compassionate Living:</strong> VNavi Bot is in active development to make compassionate, plant-based, and healthy dietary choices effortless for travelers everywhere. Share your ideas below—they save directly into our Suggestions board (text-only, zero personal info or voice recordings stored).
+        </div>
+
+        <form id="suggestForm" onsubmit="submitSuggestion(event)">
+          <div class="field">
+            <label for="sTopic">Suggestion Topic</label>
+            <select id="sTopic">
+              <option value="Feature / App Improvement">✨ Feature or App Improvement</option>
+              <option value="New City / Highway Corridor Request">🗺️ New City or Highway Corridor Request</option>
+              <option value="Dietary / WFPB / Oil-Free Idea">🥗 Dietary, WFPB, or Oil-Free Menu Idea</option>
+              <option value="Usability / Bug Feedback">🛠️ Usability or Bug Feedback</option>
+              <option value="Compassionate Living & Community">🌱 Compassionate Living &amp; Community Initiative</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="voice-bar">
+              <label for="sNotes" style="margin:0;">Your Suggestion (Type or Use Voice-to-Text — No Character Limit) *</label>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btnSuggestVoiceToggle" onclick="toggleVoiceDictation('sNotes', 'btnSuggestVoiceToggle')">🎙️ Speak to Type</button>
+              </div>
+            </div>
+            <div id="suggestVoiceTip" class="meta-line" style="margin-bottom:6px;">
+              🎙️ <strong>Voice-to-Text Tip:</strong> Tap the microphone on your phone keyboard to dictate in any language — converts directly to text; your voice is never recorded or stored.
+            </div>
+            <textarea id="sNotes" required placeholder="Share any idea, feature request, highway route, dietary tag, or improvement that would help our plant-based &amp; vegan community..."></textarea>
+            <div class="meta-line" id="suggestCharCount">0 words • 0 characters (unlimited)</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnSubmitSuggestion">💡 Submit Suggestion Safely</button>
+          <div id="suggestStatus" class="status-msg"></div>
         </form>
       </div>
     </section>
@@ -955,7 +996,7 @@
             <p>Save time by typing directly in the <strong>@vnavi_bot</strong> chat before opening the Mini App:</p>
             <ul>
               <li><strong>Instant Food + Location Search:</strong> Send short phrases like <code>wfpb delhi</code>, <code>oilfree gurugram</code>, <code>vegan ggn</code>, <code>vaishno shimla</code>, <code>dhaba manali</code>, or <code>bakery noida</code>. The bot replies with a 1-tap button that opens straight to those filtered results!</li>
-              <li><strong>Slash Commands:</strong> <code>/start</code> (welcome &amp; buttons) • <code>/wfpb</code> (WFPB &amp; Oil-Free filter) • <code>/guide</code> or <code>/manual</code> (this guide) • <code>/add</code> (jump to Add Outlet form) • <code>/near</code> (auto GPS search) • <code>/search</code> (popular shortcuts) • <code>/help</code> (full keyword list) • <code>/share</code> (social sharing links).</li>
+              <li><strong>Slash Commands:</strong> <code>/start</code> (welcome &amp; buttons) • <code>/guide</code> or <code>/manual</code> (this guide) • <code>/add</code> (jump to Add Outlet form) • <code>/suggest</code> (share ideas via text or voice-to-text) • <code>/near</code> (auto GPS search) • <code>/search</code> (popular shortcuts) • <code>/help</code> (full keyword list) • <code>/share</code> (social sharing links).</li>
               <li><strong>Helpful Keywords:</strong> <code>wfpb</code>, <code>wholefood</code>, <code>oilfree</code>, <code>nooil</code>, <code>vegan</code>, <code>vaishno</code>, <code>dhaba</code>, <code>hotel</code>, <code>jain</code>, <code>satvic</code>, <code>bakery</code>, <code>ggn</code>, <code>gk2</code>, <code>defcol</code>, or any global city/highway.</li>
             </ul>
           </div>
@@ -1024,8 +1065,9 @@
       </div>
 
       <div class="btn-row" style="margin-top:12px;">
-        <button type="button" class="btn btn-primary" onclick="switchTab('search')">🔍 Start Searching Outlets</button>
-        <button type="button" class="btn btn-secondary" onclick="switchTab('add')">➕ Add an Outlet / Experience</button>
+        <button type="button" class="btn btn-primary" onclick="switchTab('search')">🔍 Start Searching</button>
+        <button type="button" class="btn btn-secondary" onclick="switchTab('add')">➕ Add Outlet</button>
+        <button type="button" class="btn btn-outline" onclick="switchTab('suggest')">💡 Share Suggestion</button>
       </div>
     </div>
   </section>
@@ -1071,7 +1113,7 @@
   // (Only 1 match in this entire file! Keep the single quotes intact.)
   // Example: let API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
   // =====================================================================
-  let API_URL = 'https://script.google.com/macros/s/AKfycbz84D5mka1jjV9F6ljNbPipiCu3Hlucfz8rESZAsfPHKSsJIG8xKWbH38Rut5VWxaI/exec';
+  let API_URL = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
 
   function isApiConfigured() {
     return Boolean(API_URL && API_URL.startsWith('https://script.google.com/'));
@@ -1184,6 +1226,8 @@
   let userSearchCoords = null;
   let recognition = null;
   let isRecording = false;
+  let activeVoiceTargetId = 'fNotes';
+  let activeVoiceBtnId = 'btnVoiceToggle';
   let originalGuideHtml = '';
 
   // Lightweight Built-in UI Labels (Instant, $0)
@@ -1191,25 +1235,29 @@
     en: {
       subtitle: 'Global Vegan & Plant-Based Dining Guide',
       tabSearch: '🔍 Search',
-      tabAdd: '➕ Add / Review',
+      tabAdd: '➕ Add',
+      tabSuggest: '💡 Suggest',
       tabGuide: '📖 Guide',
       btnSearch: '🔍 Search Directory',
       btnGps: '📍 Use My Location',
       oilFree: '🥗 WFPB / Oil-Free Only',
       hideClosed: 'Hide Closed Outlets',
       addTitle: '➕ Add Missing Outlet or Share Dining Experience',
+      suggestTitle: '💡 Community Suggestions & Ideas',
       guideTitle: '📖 VNavi Bot — Quick User Guide'
     },
     hi: {
       subtitle: 'वैश्विक वीगन और प्लांट-बेस्ड डाइनिंग गाइड',
       tabSearch: '🔍 खोजें',
-      tabAdd: '➕ जोड़ें / अनुभव',
+      tabAdd: '➕ जोड़ें',
+      tabSuggest: '💡 सुझाव',
       tabGuide: '📖 गाइड',
       btnSearch: '🔍 डायरेक्टरी खोजें',
       btnGps: '📍 मेरी लोकेशन',
       oilFree: '🥗 WFPB / बिना तेल (Oil-Free)',
       hideClosed: 'बंद आउटलेट छुपाएं',
       addTitle: '➕ नया आउटलेट जोड़ें या अपना अनुभव लिखें',
+      suggestTitle: '💡 समुदाय के सुझाव और विचार',
       guideTitle: '📖 VNavi Bot — उपयोग गाइड'
     },
     es: {
@@ -1288,8 +1336,9 @@
     // Share button
     document.getElementById('btnShareApp').addEventListener('click', shareCurrentView);
 
-    // Live character/word counter
+    // Live character/word counters
     document.getElementById('fNotes').addEventListener('input', updateCharCounter);
+    document.getElementById('sNotes').addEventListener('input', updateSuggestCharCounter);
 
     // Detect browser Web Speech API capability safely
     initVoiceAssistant();
@@ -1319,7 +1368,7 @@
       document.getElementById('searchLocation').value = decodeURIComponent(tg.initDataUnsafe.start_param.replace(/_/g, ' '));
     }
 
-    window.__vnaviRequestedTab = (reqTab === 'add' || reqTab === 'guide') ? reqTab : 'search';
+    window.__vnaviRequestedTab = (reqTab === 'add' || reqTab === 'guide' || reqTab === 'suggest') ? reqTab : 'search';
     window.__vnaviAutoNear = (urlParams.get('near') === '1' || urlParams.get('near') === 'true');
 
     if (window.__vnaviRequestedTab === 'guide') {
@@ -1360,6 +1409,8 @@
           switchTab('guide');
         } else if (window.__vnaviRequestedTab === 'add') {
           switchTab('add');
+        } else if (window.__vnaviRequestedTab === 'suggest') {
+          switchTab('suggest');
         } else {
           switchTab('search');
         }
@@ -1397,7 +1448,9 @@
         document.getElementById('lockCard').classList.add('hidden');
         document.getElementById('panelGuide').classList.add('hidden');
         document.getElementById('appBody').classList.remove('hidden');
-        const nextTab = (currentTab === 'add' || window.__vnaviRequestedTab === 'add') ? 'add' : 'search';
+        let nextTab = 'search';
+        if (currentTab === 'add' || window.__vnaviRequestedTab === 'add') nextTab = 'add';
+        else if (currentTab === 'suggest' || window.__vnaviRequestedTab === 'suggest') nextTab = 'suggest';
         switchTab(nextTab);
         if (window.__vnaviAutoNear) {
           window.__vnaviAutoNear = false;
@@ -1423,6 +1476,7 @@
     currentTab = tab;
     document.getElementById('tabSearch').classList.toggle('active', tab === 'search');
     document.getElementById('tabAdd').classList.toggle('active', tab === 'add');
+    document.getElementById('tabSuggest').classList.toggle('active', tab === 'suggest');
     document.getElementById('tabGuide').classList.toggle('active', tab === 'guide');
 
     const guideEl = document.getElementById('panelGuide');
@@ -1459,6 +1513,7 @@
     appBody.classList.remove('hidden');
     document.getElementById('panelSearch').classList.toggle('hidden', tab !== 'search');
     document.getElementById('panelAdd').classList.toggle('hidden', tab !== 'add');
+    document.getElementById('panelSuggest').classList.toggle('hidden', tab !== 'suggest');
   }
 
   function applyUiLanguage(lang) {
@@ -1466,12 +1521,14 @@
     document.getElementById('uiSubtitle').textContent = t.subtitle;
     document.getElementById('tabSearch').textContent = t.tabSearch;
     document.getElementById('tabAdd').textContent = t.tabAdd;
+    document.getElementById('tabSuggest').textContent = t.tabSuggest || UI_STRINGS.en.tabSuggest;
     document.getElementById('tabGuide').textContent = t.tabGuide;
     document.getElementById('btnSearch').textContent = t.btnSearch;
     document.getElementById('btnUseGps').textContent = t.btnGps;
     document.getElementById('lblOilFree').textContent = t.oilFree || UI_STRINGS.en.oilFree;
     document.getElementById('lblHideClosed').textContent = t.hideClosed;
     document.getElementById('lblAddTitle').textContent = t.addTitle;
+    document.getElementById('lblSuggestTitle').textContent = t.suggestTitle || UI_STRINGS.en.suggestTitle;
     document.getElementById('lblGuideTitle').textContent = t.guideTitle;
   }
 
@@ -1880,19 +1937,25 @@
     }, { enableHighAccuracy: true, timeout: 12000 });
   }
 
-  // Dual-Mode Voice-to-Text Assistant (Zero Audio Recorded or Stored)
+  // Dual-Mode Voice-to-Text Assistant (Works for both Experience & Suggestion boxes — Zero Audio Stored)
   function initVoiceAssistant() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const btn = document.getElementById('btnVoiceToggle');
-    const tip = document.getElementById('voiceHelperTip');
+    const btnAdd = document.getElementById('btnVoiceToggle');
+    const tipAdd = document.getElementById('voiceHelperTip');
+    const btnSug = document.getElementById('btnSuggestVoiceToggle');
+    const tipSug = document.getElementById('suggestVoiceTip');
 
     if (!SpeechRec) {
-      btn.classList.add('hidden');
+      btnAdd.classList.add('hidden');
+      btnSug.classList.add('hidden');
       return;
     }
 
-    btn.classList.remove('hidden');
-    tip.innerHTML = '🎙️ <strong>Voice-to-Text Ready:</strong> Tap <em>Speak to Type</em> (or use your phone keyboard mic). Speech converts straight to text — no audio is ever saved.';
+    const readyMsg = '🎙️ <strong>Voice-to-Text Ready:</strong> Tap <em>Speak to Type</em> (or use your phone keyboard mic). Speech converts straight to text — no audio is ever saved.';
+    btnAdd.classList.remove('hidden');
+    tipAdd.innerHTML = readyMsg;
+    btnSug.classList.remove('hidden');
+    tipSug.innerHTML = readyMsg;
 
     recognition = new SpeechRec();
     recognition.continuous = true;
@@ -1906,9 +1969,12 @@
         }
       }
       if (transcript) {
-        const box = document.getElementById('fNotes');
-        box.value = (box.value ? box.value.trimEnd() + ' ' : '') + transcript.trim();
-        updateCharCounter();
+        const box = document.getElementById(activeVoiceTargetId);
+        if (box) {
+          box.value = (box.value ? box.value.trimEnd() + ' ' : '') + transcript.trim();
+          if (activeVoiceTargetId === 'sNotes') updateSuggestCharCounter();
+          else updateCharCounter();
+        }
       }
     };
 
@@ -1921,30 +1987,42 @@
     };
   }
 
-  function toggleVoiceDictation() {
+  function toggleVoiceDictation(targetId, btnId) {
     if (!recognition) return;
+    const nextTarget = targetId || 'fNotes';
+    const nextBtn = btnId || 'btnVoiceToggle';
+
     if (isRecording) {
       recognition.stop();
       stopVoiceDictation();
-    } else {
-      recognition.lang = SPEECH_LOCALES[currentLang] || 'en-IN';
-      try {
-        recognition.start();
-        isRecording = true;
-        const btn = document.getElementById('btnVoiceToggle');
+      return;
+    }
+
+    activeVoiceTargetId = nextTarget;
+    activeVoiceBtnId = nextBtn;
+    recognition.lang = SPEECH_LOCALES[currentLang] || 'en-IN';
+    try {
+      recognition.start();
+      isRecording = true;
+      const btn = document.getElementById(activeVoiceBtnId);
+      if (btn) {
         btn.classList.add('recording');
         btn.textContent = '⏹️ Stop Speaking';
-      } catch (e) {
-        stopVoiceDictation();
       }
+    } catch (e) {
+      stopVoiceDictation();
     }
   }
 
   function stopVoiceDictation() {
     isRecording = false;
-    const btn = document.getElementById('btnVoiceToggle');
-    btn.classList.remove('recording');
-    btn.textContent = '🎙️ Speak to Type';
+    ['btnVoiceToggle', 'btnSuggestVoiceToggle'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) {
+        b.classList.remove('recording');
+        b.textContent = '🎙️ Speak to Type';
+      }
+    });
   }
 
   function updateCharCounter() {
@@ -1952,6 +2030,56 @@
     const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
     document.getElementById('charCountInfo').textContent =
       `${words.toLocaleString()} words • ${txt.length.toLocaleString()} characters (unlimited — auto-splits cleanly if very long)`;
+  }
+
+  function updateSuggestCharCounter() {
+    const txt = document.getElementById('sNotes').value;
+    const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+    document.getElementById('suggestCharCount').textContent =
+      `${words.toLocaleString()} words • ${txt.length.toLocaleString()} characters (unlimited)`;
+  }
+
+  async function submitSuggestion(e) {
+    e.preventDefault();
+    if (isRecording && recognition) recognition.stop();
+
+    const text = document.getElementById('sNotes').value.trim();
+    if (!text) return;
+
+    const btn = document.getElementById('btnSubmitSuggestion');
+    const msg = document.getElementById('suggestStatus');
+    btn.disabled = true;
+    btn.textContent = 'Sending suggestion...';
+    msg.className = 'status-msg';
+    msg.textContent = '';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          passcode: currentPasscode,
+          action: 'submit_suggestion',
+          topic: document.getElementById('sTopic').value,
+          text: text,
+          language: currentLang
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Could not save suggestion');
+
+      msg.className = 'status-msg status-ok';
+      msg.innerHTML = `<strong>🌱 Thank you! Suggestion Saved (${escapeHtml(data.suggestionId)})</strong><br/>Your idea has been added to our Community Suggestions board to help grow VNavi Bot.`;
+      document.getElementById('suggestForm').reset();
+      updateSuggestCharCounter();
+    } catch (err) {
+      msg.className = 'status-msg status-err';
+      msg.textContent = 'Error sending suggestion: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '💡 Submit Suggestion Safely';
+    }
   }
 
   async function submitEntry(e) {
