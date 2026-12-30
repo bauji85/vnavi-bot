@@ -96,25 +96,31 @@
       margin-top: -2px;
     }
 
-    .header-controls {
+       .header-controls {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 6px;
+      width: 100%;
     }
 
-    .lang-select {
+    select.lang-select {
       background: rgba(255,255,255,0.16);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
-      max-width: 135px;
+      border-radius: 8px;
+      padding: 0 10px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: 500;
+      width: auto;
+      min-width: 132px;
+      max-width: 165px;
+      cursor: pointer;
     }
 
-    .lang-select option {
+    select.lang-select option {
       color: #111;
       background: #fff;
     }
@@ -123,10 +129,18 @@
       background: rgba(255,255,255,0.16);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 0 14px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tabs {
@@ -191,6 +205,18 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      #panelSearch .grid-3 {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      #panelSearch .grid-3 .field {
+        margin-bottom: 0;
+      }
     }
 
     .field {
