@@ -207,7 +207,7 @@
       gap: 10px;
     }
 
-    @media (max-width: 640px) {
+       @media (max-width: 640px) {
       #panelSearch .grid-3 {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -216,6 +216,23 @@
 
       #panelSearch .grid-3 .field {
         margin-bottom: 0;
+      }
+
+      #panelSearch .btn-row:has(> #lnkCrossGoogle) {
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+        gap: 6px;
+      }
+
+      #lnkCrossGoogle,
+      #lnkCrossApple {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 7px 6px;
+        font-size: clamp(10.5px, 2.9vw, 11.5px);
+        white-space: nowrap;
+        text-align: center;
       }
     }
 
